@@ -1,0 +1,37 @@
+<div class="col-sm-6">
+    <div class="text-muted"
+         style="font-size:.78rem;font-weight:600;text-transform:uppercase;">
+        Assigned Doctor
+    </div>
+
+    <div class="fw-semibold mt-1">
+        {% if form_data.doctor %}
+            {{ form_data.doctor.name|default:form_data.doctor.user.username }}
+        {% else %}
+            <span class="text-danger">
+                <i class="bi bi-exclamation-circle"></i>
+                Doctor Not Assigned
+            </span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="col-sm-6">
+    <div class="text-muted"
+         style="font-size:.78rem;font-weight:600;text-transform:uppercase;">
+        Treatment Status
+    </div>
+
+    <div class="mt-1">
+        {% if form_data.status == "Discharged" %}
+            <span class="badge bg-success">
+                <i class="bi bi-check-circle me-1"></i>
+                Discharged
+            </span>
+        {% else %}
+            <span class="badge bg-primary">
+                Under Treatment
+            </span>
+        {% endif %}
+    </div>
+</div>

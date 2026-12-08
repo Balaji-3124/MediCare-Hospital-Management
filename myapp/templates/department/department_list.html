@@ -1,0 +1,73 @@
+{% extends 'master/base.html' %}
+{% block nav_dept %}active{% endblock %}
+{% block page_title %}Departments{% endblock %}
+
+{% block blockname %}
+<div class="page-header">
+  <h1>All Departments</h1>
+  {% if request.user.user_type == 'Admin' %}
+    <a href="{% url 'add_department' %}" class="btn btn-primary">
+      <i class="bi bi-plus-lg me-1"></i>Add Department
+    </a>
+  {% endif %}
+</div>
+
+{% if form_data %}
+<div class="table-card">
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Department Name</th>
+        <th>Description</th>
+        <th>Created</th>
+        {% if request.user.user_type == 'Admin' %}
+          <th class="text-end">Actions</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for dept in form_data %}
+        <tr>
+          <td class="text-muted">{{ forloop.counter }}</td>
+          <td>
+            <div class="fw-semibold">{{ dept.name }}</div>
+            <a href="{% url 'view_department' dept.id %}" class="text-muted" style="font-size:.8rem;">
+              <i class="bi bi-people me-1"></i>View doctors
+            </a>
+          </td>
+          <td style="max-width:260px;color:#4b5563;">{{ dept.description|truncatechars:80 }}</td>
+          <td class="text-muted" style="white-space:nowrap;font-size:.8125rem;">{{ dept.created_at|date:"M d, Y" }}</td>
+          {% if request.user.user_type == 'Admin' %}
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-1">
+                <a href="{% url 'view_department' dept.id %}" class="btn-icon" title="View">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{% url 'edit_department' dept.id %}" class="btn-icon" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <a href="{% url 'delete_department' dept.id %}"
+                   class="btn-icon danger"
+                   title="Delete"
+                   onclick="return confirm('Delete department {{ dept.name }}? This cannot be undone.')">
+                  <i class="bi bi-trash"></i>
+                </a>
+              </div>
+            </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="text-center py-5 text-muted">
+    <i class="bi bi-building" style="font-size:2.5rem;"></i>
+    <p class="mt-2 mb-1 fw-semibold">No departments yet</p>
+    {% if request.user.user_type == 'Admin' %}
+      <a href="{% url 'add_department' %}" class="btn btn-primary btn-sm mt-1">Add first department</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

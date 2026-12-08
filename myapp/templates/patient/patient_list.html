@@ -1,0 +1,368 @@
+
+{% extends 'master/base.html' %}
+{% block nav_pat %}active{% endblock %}
+{% block page_title %}Patients{% endblock %}
+
+{% block blockname %}
+
+<style>
+    .patient-toolbar {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 20px;
+    }
+
+    .patient-toolbar .form-control,
+    .patient-toolbar .form-select {
+        min-height: 42px;
+        border-radius: 8px;
+        font-size: .875rem;
+    }
+
+    .patient-table-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .patient-table-card table {
+        margin-bottom: 0;
+        white-space: nowrap;
+    }
+
+    .patient-table-card thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: .75rem;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        font-weight: 700;
+        padding: 15px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .patient-table-card tbody td {
+        padding: 15px;
+        vertical-align: middle;
+        font-size: .875rem;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: .75rem;
+        font-weight: 700;
+    }
+
+    .status-treatment {
+        color: #1d4ed8;
+        background: #dbeafe;
+    }
+
+    .status-discharged {
+        color: #15803d;
+        background: #dcfce7;
+    }
+
+    .doctor-unassigned {
+        color: #dc2626;
+        background: #fee2e2;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: .75rem;
+        font-weight: 700;
+    }
+
+    .doctor-assigned {
+        color: #15803d;
+        font-weight: 600;
+    }
+
+    .empty-patients {
+        padding: 55px 20px;
+        text-align: center;
+        color: #64748b;
+    }
+
+    .empty-patients i {
+        font-size: 2.5rem;
+        color: #94a3b8;
+    }
+</style>
+
+<div class="page-header">
+    <div>
+        <h1>All Patients</h1>
+        <p class="text-muted mb-0" style="font-size:.875rem;">
+            Manage and monitor patient records
+        </p>
+    </div>
+
+    {% if request.user.user_type != 'Patient' %}
+        <a href="{% url 'add_patient' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>
+            Add Patient
+        </a>
+    {% endif %}
+</div>
+
+
+<!-- Search and Filters -->
+<div class="patient-toolbar">
+
+    <form method="GET">
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-lg-5 col-md-6">
+                <label class="form-label fw-semibold">
+                    Search Patients
+                </label>
+
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control"
+                    placeholder="Search name, username or disease..."
+                    value="{{ search_query }}"
+                >
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label fw-semibold">
+                    Assigned Doctor
+                </label>
+
+                <select name="doctor" class="form-select">
+                    <option value="">All Doctors</option>
+
+                    {% for doctor in doctors %}
+                        <option
+                            value="{{ doctor.id }}"
+                            {% if doctor_filter == doctor.id|stringformat:"s" %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ doctor.name|default:doctor.user.username }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label fw-semibold">
+                    Patient Status
+                </label>
+
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+
+                    <option
+                        value="Under Treatment"
+                        {% if status_filter == "Under Treatment" %}selected{% endif %}
+                    >
+                        Under Treatment
+                    </option>
+
+                    <option
+                        value="Discharged"
+                        {% if status_filter == "Discharged" %}selected{% endif %}
+                    >
+                        Discharged
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-lg-2 col-md-6 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-search"></i>
+                    Search
+                </button>
+
+                <a href="{% url 'patient_list' %}"
+                   class="btn btn-outline-secondary"
+                   title="Clear filters">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                </a>
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- Patient Table -->
+{% if form_data %}
+
+<div class="patient-table-card">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Patient Name</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Disease</th>
+                    <th>Assigned Doctor</th>
+                    <th>Status</th>
+                    <th>Admitted</th>    
+                    <th>Discharge Date</th>
+
+                    {% if request.user.user_type != 'Patient' %}
+                        <th class="text-end">Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for patient in form_data %}
+
+                    <tr>
+
+                        <td class="text-muted">
+                            {{ forloop.counter }}
+                        </td>
+
+                        <td class="fw-semibold">
+                            {{ patient.name|default:patient.user.username|default:"Unknown" }}
+                        </td>
+
+                        <td>
+                            {{ patient.age|default:"—" }}
+                        </td>
+
+                        <td>
+                            {{ patient.gender|default:"—" }}
+                        </td>
+
+                        <td style="max-width:180px; white-space:normal;">
+                            {{ patient.disease|default:"—"|truncatechars:60 }}
+                        </td>
+
+                        <td>
+                            {% if patient.doctor %}
+                                <span class="doctor-assigned">
+                                    <i class="bi bi-person-check me-1"></i>
+                                    {{ patient.doctor.name|default:patient.doctor.user.username }}
+                                </span>
+                            {% else %}
+                                <span class="doctor-unassigned">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    Doctor Not Assigned
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if patient.status == "Discharged" %}
+                                <span class="status-badge status-discharged">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Discharged
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-treatment">
+                                    <i class="bi bi-clock-history"></i>
+                                    Under Treatment
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-muted"
+                            style="font-size:.8125rem;">
+
+                            {{ patient.admit_date|date:"M d, Y" }}
+
+                        </td>
+                        <td>
+                            {% if patient.status == "Discharged" and patient.discharge_date %}
+                                <span class="text-success fw-semibold">
+                                    {{ patient.discharge_date|date:"M d, Y" }}
+                                </span>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        {% if request.user.user_type != 'Patient' %}
+
+                            <td class="text-end">
+
+                                <div class="d-flex justify-content-end gap-1">
+
+                                    <a href="{% url 'view_patient' patient.id %}"
+                                       class="btn-icon"
+                                       title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <a href="{% url 'edit_patient' patient.id %}"
+                                       class="btn-icon"
+                                       title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+
+                                    <a href="{% url 'delete_patient' patient.id %}"
+                                       class="btn-icon danger"
+                                       title="Delete"
+                                       onclick="return confirm('Delete this patient? This cannot be undone.')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        {% endif %}
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% else %}
+
+    <div class="patient-table-card">
+
+        <div class="empty-patients">
+
+            <i class="bi bi-people"></i>
+
+            <h5 class="mt-3 fw-bold text-dark">
+                No Patients Found
+            </h5>
+
+            <p class="mb-3">
+                No patients match your search or selected filters.
+            </p>
+
+            <a href="{% url 'patient_list' %}"
+               class="btn btn-outline-primary btn-sm">
+                Clear Filters
+            </a>
+
+        </div>
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

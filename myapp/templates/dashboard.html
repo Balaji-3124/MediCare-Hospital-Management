@@ -1,0 +1,153 @@
+
+{% extends 'master/base.html' %}
+
+{% block nav_dashboard %}
+  active
+{% endblock %}
+
+{% block page_title %}
+  Dashboard
+{% endblock %}
+
+{% block blockname %}
+
+  <div class="page-header">
+    <div>
+      <h1>Good day, {{ request.user.full_name|default:request.user.username }}! 👋</h1>
+      <p class="text-muted mb-0" style="font-size:.875rem;">
+        Here's an overview of the hospital system.
+      </p>
+    </div>
+
+    <a href="{% url 'logout_page' %}" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-box-arrow-right me-1"></i>Logout
+    </a>
+  </div>
+
+  <!-- Stat cards -->
+
+  <div class="row g-3 mb-4">
+
+    <!-- Departments -->
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#e8f3fc;color:#0f6cbd;">
+          <i class="bi bi-building"></i>
+        </div>
+        <div>
+          <div class="stat-label">Departments</div>
+          <div class="stat-value">{{ department_count }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Doctors -->
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#ecfdf5;color:#059669;">
+          <i class="bi bi-person-badge"></i>
+        </div>
+        <div>
+          <div class="stat-label">Doctors</div>
+          <div class="stat-value">{{ doctor_count }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Patients -->
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fff7ed;color:#d97706;">
+          <i class="bi bi-people"></i>
+        </div>
+        <div>
+          <div class="stat-label">Patients</div>
+          <div class="stat-value">{{ patient_count }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Role -->
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#fdf2f8;color:#9333ea;">
+          <i class="bi bi-person-circle"></i>
+        </div>
+        <div>
+          <div class="stat-label">Your Role</div>
+          <div class="stat-value" style="font-size:1rem;">
+            {{ request.user.user_type }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Quick links -->
+
+  <div class="section-title">Quick Actions</div>
+
+  <div class="row g-3">
+
+    <!-- Departments -->
+
+    <div class="col-sm-6 col-md-4">
+      <a href="{% url 'department_list' %}" class="card text-decoration-none p-3 d-flex flex-row align-items-center gap-3" style="transition:box-shadow .15s;">
+
+        <div style="width:44px;height:44px;background:#e8f3fc;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#0f6cbd;font-size:1.25rem;flex-shrink:0;">
+          <i class="bi bi-building"></i>
+        </div>
+
+        <div>
+          <div style="font-weight:600;font-size:.9rem;">Departments</div>
+          <div class="text-muted" style="font-size:.8rem;">View & manage</div>
+        </div>
+
+        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+      </a>
+    </div>
+
+    <!-- Doctors -->
+
+    <div class="col-sm-6 col-md-4">
+      <a href="{% url 'doctor_list' %}" class="card text-decoration-none p-3 d-flex flex-row align-items-center gap-3">
+
+        <div style="width:44px;height:44px;background:#ecfdf5;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#059669;font-size:1.25rem;flex-shrink:0;">
+          <i class="bi bi-person-badge"></i>
+        </div>
+
+        <div>
+          <div style="font-weight:600;font-size:.9rem;">Doctors</div>
+          <div class="text-muted" style="font-size:.8rem;">View & manage</div>
+        </div>
+
+        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+      </a>
+    </div>
+
+    <!-- Patients -->
+
+    <div class="col-sm-6 col-md-4">
+      <a href="{% url 'patient_list' %}" class="card text-decoration-none p-3 d-flex flex-row align-items-center gap-3">
+
+        <div style="width:44px;height:44px;background:#fff7ed;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#d97706;font-size:1.25rem;flex-shrink:0;">
+          <i class="bi bi-people"></i>
+        </div>
+
+        <div>
+          <div style="font-weight:600;font-size:.9rem;">Patients</div>
+          <div class="text-muted" style="font-size:.8rem;">View & manage</div>
+        </div>
+
+        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+      </a>
+    </div>
+
+  </div>
+
+{% endblock %}
